@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Proxycon Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-left">
+            <h1 class="header-title">Proxycon Dashboard</h1>
+        </div>
+        <div class="header-actions">
+            <button id="btn-login" class="btn btn-primary" type="button">Login</button>
+            <button id="btn-logout" class="btn btn-secondary" type="button">Logout</button>
+            <button id="btn-stop" class="btn btn-danger" type="button">Stop</button>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Status Cards Section -->
+        <section class="status-section" aria-label="Status">
+            <div class="status-cards">
+                <div class="status-card" id="auth-status-card">
+                    <div class="status-card-header">
+                        <h2 class="status-card-title">Authentication</h2>
+                        <span id="auth-status-badge" class="badge badge-warning">Unknown</span>
+                    </div>
+                    <div class="status-card-body">
+                        <div class="status-item">
+                            <span class="status-label">Status:</span>
+                            <span id="auth-status-text" class="status-value">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Expires:</span>
+                            <span id="auth-expires-text" class="status-value">--</span>
+                        </div>
+                    </div>
+                    <div class="status-card-actions">
+                        <button id="btn-refresh" class="btn btn-small btn-secondary" type="button">Refresh Token</button>
+                    </div>
+                </div>
+
+                <div class="status-card" id="proxy-status-card">
+                    <div class="status-card-header">
+                        <h2 class="status-card-title">Proxy Server</h2>
+                        <span id="proxy-status-badge" class="badge badge-warning">Unknown</span>
+                    </div>
+                    <div class="status-card-body">
+                        <div class="status-item">
+                            <span class="status-label">Status:</span>
+                            <span id="proxy-status-text" class="status-value">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Address:</span>
+                            <span id="proxy-address-text" class="status-value">--</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Uptime:</span>
+                            <span id="proxy-uptime-text" class="status-value">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Activity Log Section -->
+        <section class="activity-section" aria-label="Activity Log">
+            <div class="section-header">
+                <h2 class="section-title">Activity Log</h2>
+                <div class="section-actions">
+                    <button id="btn-pause" class="btn btn-small btn-secondary" type="button">Pause</button>
+                    <button id="btn-clear" class="btn btn-small btn-secondary" type="button">Clear</button>
+                </div>
+            </div>
+            <div class="activity-log-container">
+                <table class="activity-table" id="activity-table" aria-label="Request activity log">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="col-time">Time</th>
+                            <th scope="col" class="col-method">Method</th>
+                            <th scope="col" class="col-path">Path</th>
+                            <th scope="col" class="col-model">Model</th>
+                            <th scope="col" class="col-status">Status</th>
+                            <th scope="col" class="col-latency">Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activity-tbody">
+                        <tr class="activity-row activity-row-empty">
+                            <td colspan="6" class="activity-empty">No activity yet</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section" aria-label="Analytics Charts">
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3 class="chart-title">Requests by Model</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="model-chart" aria-label="Pie chart showing requests by model"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3 class="chart-title">Requests per Hour</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="hourly-chart" aria-label="Line chart showing requests per hour"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Statistics Bar -->
+        <section class="stats-section" aria-label="Statistics">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Total</span>
+                    <span id="stat-total" class="stat-value">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Success</span>
+                    <span id="stat-success" class="stat-value stat-success">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Failed</span>
+                    <span id="stat-failed" class="stat-value stat-failed">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Avg Latency</span>
+                    <span id="stat-latency" class="stat-value">--</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span id="dashboard-version">Proxycon Dashboard v0.1.0</span>
+        <span id="connection-status" class="connection-status">Connecting...</span>
+    </footer>
+
+    <script src="/static/main.js"></script>
+</body>
+</html>

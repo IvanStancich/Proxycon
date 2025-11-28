@@ -1,0 +1,44 @@
+task_groups:
+  - name: Project Setup & Infrastructure
+    assigned_specialist: backend-specialist
+    standards:
+      - global/*
+  - name: Token Storage & Management
+    assigned_specialist: backend-specialist
+    standards:
+      - global/*
+      - backend/*
+  - name: OAuth Authentication Flow
+    assigned_specialist: backend-specialist
+    standards:
+      - global/*
+      - backend/*
+  - name: Proxy Server Core
+    assigned_specialist: backend-specialist
+    standards:
+      - global/*
+      - backend/*
+  - name: CLI Commands
+    assigned_specialist: backend-specialist
+    standards:
+      - global/*
+  - name: Testing & Quality
+    assigned_specialist: test-specialist
+    standards:
+      - global/*
+      - testing/*
+  - name: Build & Release
+    assigned_specialist: devops-specialist
+    standards:
+      - global/conventions.md
+  - name: Documentation
+    assigned_specialist: backend-specialist
+    standards:
+      - global/conventions.md
+      - global/commenting.md
+  - name: Final Integration & Verification
+    assigned_specialist: test-specialist
+    standards:
+      - global/*
+      - testing/*
+      - backend/*

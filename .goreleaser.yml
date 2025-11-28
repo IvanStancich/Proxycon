@@ -1,0 +1,253 @@
+# GoReleaser configuration for Proxycon
+# Documentation: https://goreleaser.com
+#
+# Local testing:
+#   goreleaser release --snapshot --clean --skip=publish
+#
+# Release (requires GITHUB_TOKEN):
+#   goreleaser release --clean
+
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+version: 2
+
+# Project metadata
+project_name: proxycon
+
+# Build configuration
+builds:
+  - id: proxycon
+    # Main entry point
+    main: ./cmd/proxycon
+
+    # Output binary name
+    binary: proxycon
+
+    # Build environment
+    env:
+      - CGO_ENABLED=0
+
+    # Version information via ldflags
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.ShortCommit}}
+      - -X main.date={{.Date}}
+
+    # Build flags
+    flags:
+      - -trimpath
+
+    # Target platforms
+    goos:
+      - darwin
+      - linux
+      - windows
+
+    goarch:
+      - amd64
+      - arm64
+
+    # Exclude unsupported combinations
+    ignore:
+      - goos: windows
+        goarch: arm64
+
+    # Module mode
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+# Archive configuration
+archives:
+  - id: default
+    # Archive name template
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- .Version }}_
+      {{- .Os }}_
+      {{- .Arch }}
+
+    # Format: tar.gz for unix, zip for windows
+    format: tar.gz
+    format_overrides:
+      - goos: windows
+        format: zip
+
+    # Files to include in archive
+    files:
+      - README.md
+      - LICENSE*
+      - CHANGELOG*
+
+# Checksum configuration
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+# Snapshot configuration (for testing without tags)
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+# Changelog configuration
+changelog:
+  # Sort commits by type
+  sort: asc
+
+  # Use conventional commits format
+  use: github
+
+  # Group changes by type
+  groups:
+    - title: Features
+      regexp: '^.*?feat(\([[:word:]]+\))??!?:.+$'
+      order: 0
+    - title: Bug Fixes
+      regexp: '^.*?fix(\([[:word:]]+\))??!?:.+$'
+      order: 1
+    - title: Performance
+      regexp: '^.*?perf(\([[:word:]]+\))??!?:.+$'
+      order: 2
+    - title: Documentation
+      regexp: '^.*?docs(\([[:word:]]+\))??!?:.+$'
+      order: 3
+    - title: Other
+      order: 999
+
+  # Exclude certain commit types from changelog
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+      - "^ci:"
+      - "^build:"
+      - "Merge pull request"
+      - "Merge branch"
+
+# Release configuration
+release:
+  # GitHub release settings
+  github:
+    owner: "{{ .Env.GITHUB_OWNER }}"
+    name: proxycon
+
+  # Release name template
+  name_template: "v{{.Version}}"
+
+  # Draft release (set to false for auto-publish)
+  draft: false
+
+  # Pre-release detection
+  prerelease: auto
+
+  # Release mode
+  mode: append
+
+  # Release header template
+  header: |
+    ## Proxycon v{{.Version}}
+
+    Local proxy server for Anthropic Max subscription OAuth authentication.
+
+  # Release footer
+  footer: |
+    ---
+
+    **Full Changelog**: https://github.com/{{ .Env.GITHUB_OWNER }}/proxycon/compare/{{ .PreviousTag }}...{{ .Tag }}
+
+# Announce configuration (optional)
+# announce:
+#   skip: true
+
+# Source archive (optional - create source tarball)
+source:
+  enabled: true
+  name_template: "{{ .ProjectName }}_{{ .Version }}_source"
+
+# Signing configuration (optional - disabled by default)
+# signs:
+#   - artifacts: checksum
+#     cmd: gpg
+#     args:
+#       - "--batch"
+#       - "--local-user"
+#       - "{{ .Env.GPG_FINGERPRINT }}"
+#       - "--output"
+#       - "${signature}"
+#       - "--detach-sign"
+#       - "${artifact}"
+
+# Homebrew tap configuration (optional)
+brews:
+  - name: proxycon
+
+    # Repository for homebrew tap
+    repository:
+      owner: "{{ .Env.GITHUB_OWNER }}"
+      name: homebrew-tap
+      # Token for pushing to tap repository
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+
+    # Skip if no token is set
+    skip_upload: auto
+
+    # Homebrew directory
+    directory: Formula
+
+    # Commit author
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+
+    # Commit message template
+    commit_msg_template: "Brew formula update for {{ .ProjectName }} version {{ .Tag }}"
+
+    # Homepage
+    homepage: "https://github.com/{{ .Env.GITHUB_OWNER }}/proxycon"
+
+    # Description
+    description: "Local proxy server for Anthropic Max subscription OAuth authentication"
+
+    # License
+    license: "MIT"
+
+    # Dependencies
+    # dependencies:
+    #   - name: go
+    #     type: build
+
+    # Installation script
+    install: |
+      bin.install "proxycon"
+
+    # Test script
+    test: |
+      system "#{bin}/proxycon", "version"
+
+# Docker configuration (optional - disabled by default)
+# dockers:
+#   - image_templates:
+#       - "ghcr.io/{{ .Env.GITHUB_OWNER }}/proxycon:{{ .Tag }}"
+#       - "ghcr.io/{{ .Env.GITHUB_OWNER }}/proxycon:latest"
+#     dockerfile: Dockerfile
+#     build_flag_templates:
+#       - "--label=org.opencontainers.image.created={{.Date}}"
+#       - "--label=org.opencontainers.image.title={{.ProjectName}}"
+#       - "--label=org.opencontainers.image.revision={{.FullCommit}}"
+#       - "--label=org.opencontainers.image.version={{.Version}}"
+
+# Universal binaries for macOS (optional)
+universal_binaries:
+  - id: proxycon
+    # Create universal binary from darwin/amd64 and darwin/arm64
+    replace: true
+    name_template: "proxycon"
+
+# SBOMs (Software Bill of Materials) - optional
+# sboms:
+#   - artifacts: archive
+
+# Metadata file generation
+metadata:
+  mod_timestamp: "{{ .CommitTimestamp }}"
+
+# Report sizes of built binaries
+report_sizes: true
